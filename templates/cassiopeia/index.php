@@ -34,6 +34,7 @@ $task     = $input->getCmd('task', '');
 $itemid   = $input->getCmd('Itemid', '');
 $sitename = htmlspecialchars($app->get('sitename'), ENT_QUOTES, 'UTF-8');
 $menu     = $app->getMenu()->getActive();
+$hermesHome = $menu && $menu->home;
 $pageclass = $menu !== null ? $menu->getParams()->get('pageclass_sfx', '') : '';
 
 // Color Theme
@@ -140,6 +141,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
     . ($itemid ? ' itemid-' . $itemid : '')
     . ($pageclass ? ' ' . $pageclass : '')
     . $hasClass
+    . ($hermesHome ? ' hermes-home' : '')
     . ($this->direction == 'rtl' ? ' rtl' : '');
 ?>">
     <header class="header container-header full-width<?php echo $stickyHeader ? ' ' . $stickyHeader : ''; ?>">
@@ -156,7 +158,19 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
             </div>
         <?php endif; ?>
 
-        <?php if ($this->params->get('brand', 1)) : ?>
+        <?php if ($hermesHome) : ?>
+            <div class="grid-child hermes-masthead">
+                <a class="hermes-brand" href="<?php echo $this->baseurl; ?>/">Hermes</a>
+                <?php if ($this->countModules('sidebar-right', true)) : ?>
+                    <details class="hermes-management">
+                        <summary>Gestione</summary>
+                        <div class="hermes-management-panel">
+                            <jdoc:include type="modules" name="sidebar-right" style="card" />
+                        </div>
+                    </details>
+                <?php endif; ?>
+            </div>
+        <?php elseif ($this->params->get('brand', 1)) : ?>
             <div class="grid-child">
                 <div class="navbar-brand">
                     <a class="brand-logo" href="<?php echo $this->baseurl; ?>/">
@@ -218,7 +232,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
             <jdoc:include type="modules" name="main-bottom" style="card" />
         </div>
 
-        <?php if ($this->countModules('sidebar-right', true)) : ?>
+        <?php if (!$hermesHome && $this->countModules('sidebar-right', true)) : ?>
             <div class="grid-child container-sidebar-right">
                 <jdoc:include type="modules" name="sidebar-right" style="card" />
             </div>
