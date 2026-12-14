@@ -34,25 +34,53 @@ $layout   = $input->getCmd('layout', '');
 $task     = $input->getCmd('task', '');
 $itemid   = $input->getCmd('Itemid', '');
 $sitename = htmlspecialchars($app->get('sitename'), ENT_QUOTES, 'UTF-8');
-$menu     = $app->getMenu()->getActive();
-$hermesHome = $menu && $menu->home;
+$menu = $app->getMenu()->getActive();
+$defaultMenuItem = $app->getMenu()->getDefault();
+$hermesHome = $menu && (
+    ($defaultMenuItem && (int) $menu->id === (int) $defaultMenuItem->id)
+    || (!$defaultMenuItem && !empty($menu->home))
+);
 
-// Resolve home links to the existing Joomla menu items where possible.
+// Prefer the exact Joomla menu title/alias, so "Eventi" cannot resolve to a
+// secondary page such as event management or event editing.
 $findHomeLink = static function (array $keywords) use ($app) {
-    foreach ($app->getMenu()->getMenu() as $menuItem) {
-        $title = $menuItem->title ?? '';
+    $items = $app->getMenu()->getMenu();
+    $candidates = [];
+
+    foreach ($items as $menuItem) {
+        $title = trim((string) ($menuItem->title ?? ''));
+        $alias = trim((string) ($menuItem->alias ?? ''));
+        $score = null;
 
         foreach ($keywords as $keyword) {
-            if (stripos($title, $keyword) !== false && !empty($menuItem->link)) {
-                $link = $menuItem->link;
+            if (strcasecmp($title, $keyword) === 0 || strcasecmp($alias, $keyword) === 0) {
+                $score = 0;
+                break;
+            }
 
-                if (strpos($link, 'Itemid=') === false) {
-                    $link .= (strpos($link, '?') === false ? '?' : '&') . 'Itemid=' . (int) $menuItem->id;
-                }
-
-                return Route::_($link);
+            if (stripos($title, $keyword) === 0 || stripos($alias, $keyword) === 0) {
+                $score = min($score ?? 99, 1);
+            } elseif (stripos($title, $keyword) !== false || stripos($alias, $keyword) !== false) {
+                $score = min($score ?? 99, 2);
             }
         }
+
+        if ($score !== null && !empty($menuItem->link)) {
+            $candidates[] = ['score' => $score, 'item' => $menuItem];
+        }
+    }
+
+    usort($candidates, static fn($a, $b) => $a['score'] <=> $b['score']);
+
+    foreach ($candidates as $candidate) {
+        $menuItem = $candidate['item'];
+        $link = $menuItem->link;
+
+        if (strpos($link, 'Itemid=') === false) {
+            $link .= (strpos($link, '?') === false ? '?' : '&') . 'Itemid=' . (int) $menuItem->id;
+        }
+
+        return Route::_($link);
     }
 
     return Route::_('index.php');
