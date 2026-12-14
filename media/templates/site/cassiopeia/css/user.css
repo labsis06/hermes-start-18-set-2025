@@ -170,6 +170,17 @@ body.hermes-home .hermes-home-card h2 {
     line-height: 1.25;
 }
 
+body.hermes-home .hermes-home-card-title {
+    color: var(--hermes-navy);
+    text-decoration: none;
+}
+
+body.hermes-home .hermes-home-card-title:hover,
+body.hermes-home .hermes-home-card-title:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+
 body.hermes-home .hermes-home-card > p {
     margin: 0 0 18px;
     color: var(--hermes-muted);

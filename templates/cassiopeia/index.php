@@ -61,6 +61,16 @@ $findHomeLink = static function (array $keywords) use ($app) {
 $eventsUrl  = $findHomeLink(['eventi']);
 $archiveUrl = $findHomeLink(['archivio']);
 $toolsUrl   = $findHomeLink(['strumenti', 'gestione', 'manager']);
+
+// The manager module is the standard HERMES destination for application tools.
+if ($toolsUrl === Route::_('index.php')) {
+    require_once JPATH_SITE . '/modules/mod_hermeseventi/helper.php';
+    $managerItemId = ModHermesEventiHelper::getManagerMenuId();
+
+    if ($managerItemId) {
+        $toolsUrl = Route::_('index.php?Itemid=' . (int) $managerItemId);
+    }
+}
 $pageclass = $menu !== null ? $menu->getParams()->get('pageclass_sfx', '') : '';
 
 // Color Theme
@@ -235,12 +245,12 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                 </section>
                 <section class="hermes-home-cards" aria-label="Funzioni principali">
                     <article class="hermes-home-card">
-                        <h2>Eventi sismologici</h2>
+                        <h2><a class="hermes-home-card-title" href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Eventi sismologici</a></h2>
                         <p>Consulta gli eventi registrati</p>
                         <a class="hermes-home-button" href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Apri</a>
                     </article>
                     <article class="hermes-home-card">
-                        <h2>Strumenti</h2>
+                        <h2><a class="hermes-home-card-title" href="<?php echo htmlspecialchars($toolsUrl, ENT_QUOTES, 'UTF-8'); ?>">Strumenti</a></h2>
                         <p>Accedi alle funzioni dell’applicazione</p>
                         <a class="hermes-home-button" href="<?php echo htmlspecialchars($toolsUrl, ENT_QUOTES, 'UTF-8'); ?>">Apri</a>
                     </article>
