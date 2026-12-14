@@ -14,6 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Router\Route;
 
 /** @var Joomla\CMS\Document\HtmlDocument $this */
 
@@ -35,6 +36,30 @@ $itemid   = $input->getCmd('Itemid', '');
 $sitename = htmlspecialchars($app->get('sitename'), ENT_QUOTES, 'UTF-8');
 $menu     = $app->getMenu()->getActive();
 $hermesHome = $menu && $menu->home;
+
+// Resolve home links to the existing Joomla menu items where possible.
+$findHomeLink = static function (array $keywords) use ($app) {
+    foreach ($app->getMenu()->getMenu() as $menuItem) {
+        $title = $menuItem->title ?? '';
+
+        foreach ($keywords as $keyword) {
+            if (stripos($title, $keyword) !== false && !empty($menuItem->link)) {
+                $link = $menuItem->link;
+
+                if (strpos($link, 'Itemid=') === false) {
+                    $link .= (strpos($link, '?') === false ? '?' : '&') . 'Itemid=' . (int) $menuItem->id;
+                }
+
+                return Route::_($link);
+            }
+        }
+    }
+
+    return Route::_('index.php');
+};
+
+$eventsUrl  = $findHomeLink(['eventi']);
+$archiveUrl = $findHomeLink(['archivio']);
 $pageclass = $menu !== null ? $menu->getParams()->get('pageclass_sfx', '') : '';
 
 // Color Theme
@@ -160,15 +185,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
 
         <?php if ($hermesHome) : ?>
             <div class="grid-child hermes-masthead">
-                <a class="hermes-brand" href="<?php echo $this->baseurl; ?>/">Hermes</a>
-                <?php if ($this->countModules('sidebar-right', true)) : ?>
-                    <details class="hermes-management">
-                        <summary>Gestione</summary>
-                        <div class="hermes-management-panel">
-                            <jdoc:include type="modules" name="sidebar-right" style="card" />
-                        </div>
-                    </details>
-                <?php endif; ?>
+                <a class="hermes-brand" href="<?php echo $this->baseurl; ?>/">HERMES</a>
             </div>
         <?php elseif ($this->params->get('brand', 1)) : ?>
             <div class="grid-child">
@@ -197,7 +214,40 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
         <?php endif; ?>
     </header>
 
-    <div class="site-grid">
+    <div class="site-grid<?php echo $hermesHome ? ' hermes-home-grid' : ''; ?>">
+        <?php if ($hermesHome) : ?>
+            <div class="grid-child hermes-home-content">
+                <section class="hermes-welcome" aria-labelledby="hermes-welcome-title">
+                    <img class="hermes-welcome-logo" src="<?php echo Uri::root(false); ?>media/templates/site/cassiopeia/images/hermes-logo.png" alt="Logo HERMES" width="320" height="128" fetchpriority="high">
+                    <div class="hermes-welcome-copy">
+                        <h1 id="hermes-welcome-title">Benvenuti in HERMES</h1>
+                        <p>Piattaforma per la gestione delle attività sismologiche</p>
+                    </div>
+                </section>
+                <section class="hermes-home-cards" aria-label="Funzioni principali">
+                    <article class="hermes-home-card">
+                        <h2>Eventi sismologici</h2>
+                        <p>Consulta gli eventi registrati</p>
+                        <a class="hermes-home-button" href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Apri</a>
+                    </article>
+                    <article class="hermes-home-card">
+                        <h2>Strumenti</h2>
+                        <p>Accedi alle funzioni dell’applicazione</p>
+                        <details class="hermes-tools">
+                            <summary class="hermes-home-button">Apri</summary>
+                            <div class="hermes-tools-panel">
+                                <?php if ($this->countModules('sidebar-right', true)) : ?>
+                                    <jdoc:include type="modules" name="sidebar-right" style="card" />
+                                <?php else : ?>
+                                    <a href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Eventi sismologici</a>
+                                    <a href="<?php echo htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8'); ?>">Archivio</a>
+                                <?php endif; ?>
+                            </div>
+                        </details>
+                    </article>
+                </section>
+            </div>
+        <?php endif; ?>
         <?php if ($this->countModules('banner', true)) : ?>
             <div class="container-banner full-width">
                 <jdoc:include type="modules" name="banner" style="none" />
@@ -222,6 +272,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
             </div>
         <?php endif; ?>
 
+        <?php if (!$hermesHome) : ?>
         <div class="grid-child container-component">
             <jdoc:include type="modules" name="breadcrumbs" style="none" />
             <jdoc:include type="modules" name="main-top" style="card" />
@@ -231,6 +282,8 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
             </main>
             <jdoc:include type="modules" name="main-bottom" style="card" />
         </div>
+
+        <?php endif; ?>
 
         <?php if (!$hermesHome && $this->countModules('sidebar-right', true)) : ?>
             <div class="grid-child container-sidebar-right">
