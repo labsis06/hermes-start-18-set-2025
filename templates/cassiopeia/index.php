@@ -36,7 +36,8 @@ $itemid   = $input->getCmd('Itemid', '');
 $sitename = htmlspecialchars($app->get('sitename'), ENT_QUOTES, 'UTF-8');
 $menu = $app->getMenu()->getActive();
 $defaultMenuItem = $app->getMenu()->getDefault();
-$hermesHome = $menu && (
+$showEventCards = $input->getBool('hermes_events', false);
+$hermesHome = !$showEventCards && $menu && (
     ($defaultMenuItem && (int) $menu->id === (int) $defaultMenuItem->id)
     || (!$defaultMenuItem && !empty($menu->home))
 );
@@ -86,7 +87,10 @@ $findHomeLink = static function (array $keywords) use ($app) {
     return Route::_('index.php');
 };
 
-$eventsUrl  = $findHomeLink(['eventi']);
+// The events card opens the original home component, which contains the event cards.
+$eventsUrl = Route::_('index.php' . ($defaultMenuItem
+    ? '?Itemid=' . (int) $defaultMenuItem->id . '&hermes_events=1'
+    : '?hermes_events=1'));
 $archiveUrl = $findHomeLink(['archivio']);
 $toolsUrl   = $findHomeLink(['strumenti', 'gestione', 'manager']);
 
