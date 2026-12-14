@@ -44,14 +44,13 @@ body.hermes-home .hermes-brand {
     text-decoration: none;
 }
 
-body.hermes-home .container-nav {
+body.hermes-home .hermes-main-nav {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
 }
 
-body.hermes-home .container-nav .mod-menu,
-body.hermes-home .container-nav ul.nav {
+body.hermes-home .hermes-main-nav ul {
     display: flex;
     align-items: center;
     gap: 2.25rem;
@@ -60,13 +59,13 @@ body.hermes-home .container-nav ul.nav {
     list-style: none;
 }
 
-body.hermes-home .container-nav .mod-menu > li {
+body.hermes-home .hermes-main-nav li {
     position: relative;
     margin: 0;
     padding: 0;
 }
 
-body.hermes-home .container-nav .mod-menu > li > a {
+body.hermes-home .hermes-main-nav a {
     display: inline-flex;
     align-items: center;
     min-height: 92px;
@@ -76,14 +75,12 @@ body.hermes-home .container-nav .mod-menu > li > a {
     text-decoration: none;
 }
 
-body.hermes-home .container-nav .mod-menu > li > a:hover,
-body.hermes-home .container-nav .mod-menu > li.current > a,
-body.hermes-home .container-nav .mod-menu > li.active > a {
+body.hermes-home .hermes-main-nav a:hover,
+body.hermes-home .hermes-main-nav li.current a {
     color: #fff;
 }
 
-body.hermes-home .container-nav .mod-menu > li.current > a::after,
-body.hermes-home .container-nav .mod-menu > li.active > a::after {
+body.hermes-home .hermes-main-nav li.current a::after {
     position: absolute;
     right: 0;
     bottom: 20px;
@@ -207,21 +204,6 @@ body.hermes-home .hermes-home-button:focus-visible {
     color: #fff;
 }
 
-body.hermes-home .hermes-tools > summary { list-style: none; }
-body.hermes-home .hermes-tools > summary::-webkit-details-marker { display: none; }
-
-body.hermes-home .hermes-tools-panel {
-    display: grid;
-    gap: 10px;
-    margin-top: 14px;
-    padding: 14px;
-    border: 1px solid #dce4f0;
-    border-radius: 8px;
-    background: #f8faff;
-}
-
-body.hermes-home .hermes-tools-panel a { color: var(--hermes-navy); }
-
 @media (max-width: 720px) {
     body.hermes-home .header.container-header {
         flex-wrap: wrap;
@@ -235,23 +217,21 @@ body.hermes-home .hermes-tools-panel a { color: var(--hermes-navy); }
         padding-bottom: 8px !important;
     }
 
-    body.hermes-home .container-nav {
+    body.hermes-home .hermes-main-nav {
         flex: 1 1 100%;
         overflow-x: auto;
     }
 
-    body.hermes-home .container-nav .mod-menu,
-    body.hermes-home .container-nav ul.nav {
+    body.hermes-home .hermes-main-nav ul {
         gap: clamp(20px, 7vw, 38px);
     }
 
-    body.hermes-home .container-nav .mod-menu > li > a {
+    body.hermes-home .hermes-main-nav a {
         min-height: 50px;
         white-space: nowrap;
     }
 
-    body.hermes-home .container-nav .mod-menu > li.current > a::after,
-    body.hermes-home .container-nav .mod-menu > li.active > a::after {
+    body.hermes-home .hermes-main-nav li.current a::after {
         bottom: 4px;
     }
 

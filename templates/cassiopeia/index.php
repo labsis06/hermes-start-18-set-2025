@@ -60,6 +60,7 @@ $findHomeLink = static function (array $keywords) use ($app) {
 
 $eventsUrl  = $findHomeLink(['eventi']);
 $archiveUrl = $findHomeLink(['archivio']);
+$toolsUrl   = $findHomeLink(['strumenti', 'gestione', 'manager']);
 $pageclass = $menu !== null ? $menu->getParams()->get('pageclass_sfx', '') : '';
 
 // Color Theme
@@ -200,7 +201,15 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
             </div>
         <?php endif; ?>
 
-        <?php if ($this->countModules('menu', true) || $this->countModules('search', true)) : ?>
+        <?php if ($hermesHome) : ?>
+            <nav class="hermes-main-nav" aria-label="Navigazione principale">
+                <ul>
+                    <li class="current"><a href="<?php echo Route::_('index.php'); ?>" aria-current="page">Home</a></li>
+                    <li><a href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Eventi</a></li>
+                    <li><a href="<?php echo htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8'); ?>">Archivio</a></li>
+                </ul>
+            </nav>
+        <?php elseif ($this->countModules('menu', true) || $this->countModules('search', true)) : ?>
             <div class="grid-child container-nav">
                 <?php if ($this->countModules('menu', true)) : ?>
                     <jdoc:include type="modules" name="menu" style="none" />
@@ -233,17 +242,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                     <article class="hermes-home-card">
                         <h2>Strumenti</h2>
                         <p>Accedi alle funzioni dell’applicazione</p>
-                        <details class="hermes-tools">
-                            <summary class="hermes-home-button">Apri</summary>
-                            <div class="hermes-tools-panel">
-                                <?php if ($this->countModules('sidebar-right', true)) : ?>
-                                    <jdoc:include type="modules" name="sidebar-right" style="card" />
-                                <?php else : ?>
-                                    <a href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Eventi sismologici</a>
-                                    <a href="<?php echo htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8'); ?>">Archivio</a>
-                                <?php endif; ?>
-                            </div>
-                        </details>
+                        <a class="hermes-home-button" href="<?php echo htmlspecialchars($toolsUrl, ENT_QUOTES, 'UTF-8'); ?>">Apri</a>
                     </article>
                 </section>
             </div>
