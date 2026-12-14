@@ -99,7 +99,7 @@ body.hermes-home .site-grid.hermes-home-grid {
     padding: 0;
 }
 
-body.hermes-home .hermes-home-grid > :not(.hermes-home-content) {
+body.hermes-home .hermes-home-grid > :not(.hermes-home-content):not(.hermes-home-cards-wrap) {
     display: none !important;
 }
 
@@ -146,11 +146,21 @@ body.hermes-home .hermes-welcome-copy p {
     line-height: 1.55;
 }
 
+body.hermes-home .hermes-home-cards-wrap {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    margin: 40px 0 0;
+    padding: 0;
+}
+
 body.hermes-home .hermes-home-cards {
-    display: grid;
+    display: grid !important;
+    visibility: visible;
+    opacity: 1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    margin-top: 40px;
+    margin-top: 0;
 }
 
 body.hermes-home .hermes-home-card {
@@ -263,10 +273,13 @@ body.hermes-home .hermes-home-button:focus-visible {
         width: min(100%, 320px);
     }
 
+    body.hermes-home .hermes-home-cards-wrap {
+        margin-top: 22px;
+    }
+
     body.hermes-home .hermes-home-cards {
         grid-template-columns: 1fr;
         gap: 16px;
-        margin-top: 22px;
     }
 
     body.hermes-home .hermes-home-card {

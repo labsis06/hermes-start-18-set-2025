@@ -243,6 +243,8 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                         <p>Piattaforma per la gestione delle attività sismologiche</p>
                     </div>
                 </section>
+            </div>
+            <div class="grid-child hermes-home-cards-wrap">
                 <section class="hermes-home-cards" aria-label="Funzioni principali">
                     <article class="hermes-home-card">
                         <h2><a class="hermes-home-card-title" href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Eventi sismologici</a></h2>
