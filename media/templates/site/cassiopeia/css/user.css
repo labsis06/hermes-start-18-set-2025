@@ -231,6 +231,255 @@ body.hermes-home .hermes-home-button:focus-visible {
     color: #fff;
 }
 
+
+
+/* HERMES utility library and content management pages. */
+body.hermes-utility {
+    --hermes-navy: #142b59;
+    --hermes-accent: #ffc400;
+    --hermes-muted: #5a6b84;
+    background: #f0f4fb;
+    color: var(--hermes-navy);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body.hermes-utility .site-grid {
+    display: block;
+    width: min(1260px, calc(100% - 48px));
+    max-width: none;
+    margin: 40px auto 80px;
+}
+
+body.hermes-utility .container-component {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.hermes-utility-page {
+    color: var(--hermes-navy);
+}
+
+.hermes-utility-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 26px;
+    padding: 28px 32px;
+    border: 1px solid #dce4f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(23, 42, 78, .06);
+}
+
+.hermes-utility-heading h1 {
+    margin: 0 0 8px;
+    color: var(--hermes-navy);
+    font-size: clamp(1.8rem, 3vw, 2.25rem);
+    font-weight: 750;
+}
+
+.hermes-utility-heading p {
+    margin: 0;
+    color: var(--hermes-muted);
+    font-size: 1.05rem;
+}
+
+.hermes-utility-eyebrow,
+.hermes-utility-card-kicker {
+    margin: 0 0 8px !important;
+    color: #64799d !important;
+    font-size: .82rem !important;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.hermes-utility-secondary {
+    flex: 0 0 auto;
+    color: var(--hermes-navy);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.hermes-utility-secondary:hover,
+.hermes-utility-secondary:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+
+.hermes-utility-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.hermes-utility-card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 170px;
+    padding: 24px 26px;
+    border: 1px solid #dce4f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(23, 42, 78, .04);
+}
+
+a.hermes-utility-card {
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+a.hermes-utility-card:hover,
+a.hermes-utility-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: #b7c8e2;
+    box-shadow: 0 12px 24px rgba(23, 42, 78, .1);
+}
+
+.hermes-utility-card h2,
+.hermes-utility-card strong {
+    margin: 0 0 10px;
+    color: var(--hermes-navy);
+    font-size: 1.25rem;
+    font-weight: 720;
+    line-height: 1.3;
+}
+
+.hermes-utility-card > span:last-child {
+    color: var(--hermes-muted);
+    line-height: 1.5;
+}
+
+.hermes-utility-section p {
+    margin: 0 0 14px;
+    color: var(--hermes-muted);
+    line-height: 1.5;
+}
+
+.hermes-utility-articles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hermes-utility-articles li {
+    padding: 12px 0;
+    border-top: 1px solid #e8edf5;
+}
+
+.hermes-utility-articles a {
+    color: var(--hermes-navy);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.hermes-utility-articles a:hover,
+.hermes-utility-articles a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+
+.hermes-utility-articles p,
+.hermes-utility-empty {
+    margin: 5px 0 0 !important;
+    color: var(--hermes-muted);
+    font-size: .95rem;
+    line-height: 1.45;
+}
+
+.hermes-utility-note {
+    margin-top: 20px;
+    padding: 22px 26px;
+    border: 1px solid #dce4f0;
+    border-left: 4px solid var(--hermes-accent);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--hermes-muted);
+    line-height: 1.6;
+}
+
+.hermes-utility-note strong {
+    color: var(--hermes-navy);
+}
+
+.hermes-utility-note p {
+    margin: 8px 0 14px;
+}
+
+.hermes-utility-note code {
+    color: var(--hermes-navy);
+    font-weight: 700;
+}
+
+.hermes-utility-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin-top: 14px;
+    padding: 9px 18px;
+    border-radius: 6px;
+    background: var(--hermes-navy);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.hermes-utility-button:hover,
+.hermes-utility-button:focus-visible {
+    background: #203d78;
+    color: #fff;
+}
+
+.hermes-utility-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 14px 0;
+    color: var(--hermes-muted);
+}
+
+.hermes-utility-footer .hermes-utility-button {
+    flex: 0 0 auto;
+    margin-top: 0;
+}
+
+@media (max-width: 720px) {
+    body.hermes-utility .site-grid {
+        width: min(calc(100% - 32px), 560px);
+        margin-top: 24px;
+    }
+
+    .hermes-utility-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .hermes-utility-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .hermes-utility-card {
+        min-height: 145px;
+        padding: 22px;
+    }
+
+    .hermes-utility-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 @media (max-width: 720px) {
     body.hermes-home .header.container-header {
         flex-wrap: wrap;

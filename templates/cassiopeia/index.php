@@ -37,7 +37,9 @@ $sitename = htmlspecialchars($app->get('sitename'), ENT_QUOTES, 'UTF-8');
 $menu = $app->getMenu()->getActive();
 $defaultMenuItem = $app->getMenu()->getDefault();
 $showEventCards = $input->getBool('hermes_events', false);
-$hermesHome = !$showEventCards && $menu && (
+$hermesUtilityPage = $input->getBool('hermes_utilita', false);
+$hermesUtilityManage = $input->getBool('hermes_utilita_gestione', false);
+$hermesHome = !$showEventCards && !$hermesUtilityPage && !$hermesUtilityManage && $menu && (
     ($defaultMenuItem && (int) $menu->id === (int) $defaultMenuItem->id)
     || (!$defaultMenuItem && !empty($menu->home))
 );
@@ -92,15 +94,53 @@ $eventsUrl = Route::_('index.php' . ($defaultMenuItem
     ? '?Itemid=' . (int) $defaultMenuItem->id . '&hermes_events=1'
     : '?hermes_events=1'));
 $archiveUrl = $findHomeLink(['archivio']);
-$toolsUrl   = $findHomeLink(['strumenti', 'gestione', 'manager']);
+$toolsUrl = Route::_('index.php?hermes_utilita=1');
 
-// The manager module is the standard HERMES destination for application tools.
-if ($toolsUrl === Route::_('index.php')) {
-    require_once JPATH_SITE . '/modules/mod_hermeseventi/helper.php';
-    $managerItemId = ModHermesEventiHelper::getManagerMenuId();
+$hermesUtilityRoot = null;
+$hermesUtilityCategories = [];
+$hermesUtilityArticles = [];
+$user = $app->getIdentity();
+$canManageUtilities = $user->authorise('core.create', 'com_content')
+    || $user->authorise('core.edit', 'com_content')
+    || $user->authorise('core.manage', 'com_content');
 
-    if ($managerItemId) {
-        $toolsUrl = Route::_('index.php?Itemid=' . (int) $managerItemId);
+if ($hermesUtilityPage && !$hermesUtilityManage) {
+    $db = Factory::getDbo();
+    $query = $db->getQuery(true)
+        ->select($db->quoteName(['id', 'title', 'description']))
+        ->from($db->quoteName('#__categories'))
+        ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
+        ->where($db->quoteName('published') . ' = 1')
+        ->where('(' . $db->quoteName('alias') . ' = ' . $db->quote('utilita')
+            . ' OR ' . $db->quoteName('title') . ' = ' . $db->quote('Utilità') . ')')
+        ->order($db->quoteName('id') . ' ASC');
+    $db->setQuery($query, 0, 1);
+    $hermesUtilityRoot = $db->loadObject();
+
+    if ($hermesUtilityRoot) {
+        $viewLevels = array_map('intval', $user->getAuthorisedViewLevels());
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'title', 'alias', 'description']))
+            ->from($db->quoteName('#__categories'))
+            ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
+            ->where($db->quoteName('parent_id') . ' = ' . (int) $hermesUtilityRoot->id)
+            ->where($db->quoteName('published') . ' = 1')
+            ->where($db->quoteName('access') . ' IN (' . implode(',', $viewLevels ?: [1]) . ')')
+            ->order($db->quoteName('lft') . ' ASC');
+        $db->setQuery($query);
+        $hermesUtilityCategories = $db->loadObjectList();
+
+        foreach ($hermesUtilityCategories as $category) {
+            $query = $db->getQuery(true)
+                ->select($db->quoteName(['id', 'title', 'alias', 'introtext']))
+                ->from($db->quoteName('#__content'))
+                ->where($db->quoteName('catid') . ' = ' . (int) $category->id)
+                ->where($db->quoteName('state') . ' = 1')
+                ->where($db->quoteName('access') . ' IN (' . implode(',', $viewLevels ?: [1]) . ')')
+                ->order($db->quoteName('created') . ' DESC');
+            $db->setQuery($query);
+            $hermesUtilityArticles[$category->id] = $db->loadObjectList();
+        }
     }
 }
 $pageclass = $menu !== null ? $menu->getParams()->get('pageclass_sfx', '') : '';
@@ -210,6 +250,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
     . ($pageclass ? ' ' . $pageclass : '')
     . $hasClass
     . ($hermesHome ? ' hermes-home' : '')
+    . (($hermesUtilityPage || $hermesUtilityManage) ? ' hermes-utility' : '')
     . ($this->direction == 'rtl' ? ' rtl' : '');
 ?>">
     <header class="header container-header full-width<?php echo $stickyHeader ? ' ' . $stickyHeader : ''; ?>">
@@ -321,7 +362,112 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
             <jdoc:include type="modules" name="main-top" style="card" />
             <jdoc:include type="message" />
             <main>
-                <jdoc:include type="component" />
+                <?php if ($hermesUtilityPage || $hermesUtilityManage) : ?>
+                    <div class="hermes-utility-page">
+                        <div class="hermes-utility-heading">
+                            <div>
+                                <p class="hermes-utility-eyebrow">Area riservata al materiale operativo</p>
+                                <h1><?php echo $hermesUtilityManage ? 'Gestione utilità' : 'Utilità'; ?></h1>
+                                <p><?php echo $hermesUtilityManage
+                                    ? 'Inserisci e organizza manuali, procedure, pubblicazioni e altri materiali.'
+                                    : 'Manuali, procedure e documentazione per le attività della sala di monitoraggio.'; ?></p>
+                            </div>
+                            <a class="hermes-utility-secondary" href="<?php echo Route::_('index.php?hermes_utilita=1'); ?>">Torna alle utilità</a>
+                        </div>
+
+                        <?php if ($hermesUtilityManage) : ?>
+                            <section class="hermes-utility-manage" aria-labelledby="hermes-utility-manage-title">
+                                <h2 id="hermes-utility-manage-title">Gestisci i contenuti</h2>
+                                <p>La gestione utilizza gli strumenti Joomla e rispetta i permessi assegnati al tuo account.</p>
+                                <?php if ($canManageUtilities) : ?>
+                                    <div class="hermes-utility-grid">
+                                        <a class="hermes-utility-card" href="<?php echo Uri::root(false); ?>administrator/index.php?option=com_content&amp;view=article&amp;layout=edit">
+                                            <span class="hermes-utility-card-kicker">Nuovo materiale</span>
+                                            <strong>Aggiungi un contenuto</strong>
+                                            <span>Crea una scheda e inserisci descrizione, link o allegati.</span>
+                                        </a>
+                                        <a class="hermes-utility-card" href="<?php echo Uri::root(false); ?>administrator/index.php?option=com_content&amp;view=articles">
+                                            <span class="hermes-utility-card-kicker">Contenuti</span>
+                                            <strong>Modifica i materiali</strong>
+                                            <span>Consulta, aggiorna o archivia i contenuti già pubblicati.</span>
+                                        </a>
+                                        <a class="hermes-utility-card" href="<?php echo Uri::root(false); ?>administrator/index.php?option=com_categories&amp;view=category&amp;layout=edit&amp;extension=com_content">
+                                            <span class="hermes-utility-card-kicker">Nuova sezione</span>
+                                            <strong>Crea una sezione</strong>
+                                            <span>Aggiungi una sottocategoria sotto “Utilità” per raggruppare i materiali.</span>
+                                        </a>
+                                        <a class="hermes-utility-card" href="<?php echo Uri::root(false); ?>administrator/index.php?option=com_categories&amp;view=categories&amp;extension=com_content">
+                                            <span class="hermes-utility-card-kicker">Organizzazione</span>
+                                            <strong>Gestisci le sezioni</strong>
+                                            <span>Rinomina o riordina Manuali, Procedure, Turnisti e le altre categorie.</span>
+                                        </a>
+                                    </div>
+                                    <div class="hermes-utility-note">
+                                        <strong>Come iniziare:</strong> crea la categoria principale “Utilità” con alias <code>utilita</code>; poi aggiungi le sezioni come sue sottocategorie. Quando crei un articolo, seleziona la sezione corrispondente.
+                                    </div>
+                                <?php else : ?>
+                                    <div class="hermes-utility-note">
+                                        Per inserire o modificare i materiali serve un account Joomla abilitato alla gestione dei contenuti. Contatta un amministratore per ottenere i permessi.
+                                    </div>
+                                <?php endif; ?>
+                            </section>
+                        <?php else : ?>
+                            <?php if ($hermesUtilityRoot && $hermesUtilityCategories) : ?>
+                                <div class="hermes-utility-grid">
+                                    <?php foreach ($hermesUtilityCategories as $category) : ?>
+                                        <section class="hermes-utility-card hermes-utility-section">
+                                            <h2><?php echo htmlspecialchars($category->title, ENT_QUOTES, 'UTF-8'); ?></h2>
+                                            <?php if (trim(strip_tags((string) $category->description)) !== '') : ?>
+                                                <p><?php echo htmlspecialchars(trim(strip_tags((string) $category->description)), ENT_QUOTES, 'UTF-8'); ?></p>
+                                            <?php endif; ?>
+                                            <?php if (!empty($hermesUtilityArticles[$category->id])) : ?>
+                                                <ul class="hermes-utility-articles">
+                                                    <?php foreach ($hermesUtilityArticles[$category->id] as $article) : ?>
+                                                        <li>
+                                                            <a href="<?php echo Route::_('index.php?option=com_content&view=article&id=' . (int) $article->id); ?>">
+                                                                <?php echo htmlspecialchars($article->title, ENT_QUOTES, 'UTF-8'); ?>
+                                                            </a>
+                                                            <?php if (trim(strip_tags((string) $article->introtext)) !== '') : ?>
+                                                                <p><?php echo htmlspecialchars(trim(strip_tags((string) $article->introtext)), ENT_QUOTES, 'UTF-8'); ?></p>
+                                                            <?php endif; ?>
+                                                        </li>
+                                                    <?php endforeach; ?>
+                                                </ul>
+                                            <?php else : ?>
+                                                <p class="hermes-utility-empty">Non ci sono ancora materiali in questa sezione.</p>
+                                            <?php endif; ?>
+                                        </section>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php else : ?>
+                                <div class="hermes-utility-grid hermes-utility-suggestions">
+                                    <?php foreach (['Manuali', 'Procedure', 'Materiale per turnisti', 'Pubblicazioni', 'Altro'] as $suggestedSection) : ?>
+                                        <section class="hermes-utility-card hermes-utility-section">
+                                            <h2><?php echo htmlspecialchars($suggestedSection, ENT_QUOTES, 'UTF-8'); ?></h2>
+                                            <p>Sezione pronta per essere organizzata. I materiali appariranno qui quando sarà creata la categoria corrispondente.</p>
+                                        </section>
+                                    <?php endforeach; ?>
+                                </div>
+                                <div class="hermes-utility-note">
+                                    <strong>Personalizza le sezioni quando vuoi.</strong>
+                                    <p>Crea la categoria principale “Utilità” con alias <code>utilita</code>, poi aggiungi le sottocategorie che ti servono. Potrai crearne altre in qualsiasi momento.</p>
+                                    <?php if ($canManageUtilities) : ?>
+                                        <a class="hermes-utility-button" href="<?php echo Route::_('index.php?hermes_utilita_gestione=1'); ?>">Apri la gestione</a>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
+
+                        <?php if (!$hermesUtilityManage) : ?>
+                            <div class="hermes-utility-footer">
+                                <span>Puoi aggiungere nuove sezioni quando ne hai bisogno.</span>
+                                <a class="hermes-utility-button" href="<?php echo Route::_('index.php?hermes_utilita_gestione=1'); ?>">Gestisci materiali</a>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php else : ?>
+                    <jdoc:include type="component" />
+                <?php endif; ?>
             </main>
             <jdoc:include type="modules" name="main-bottom" style="card" />
         </div>
