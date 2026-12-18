@@ -103,10 +103,13 @@ body.hermes-home .hermes-home-grid > :not(.hermes-home-content):not(.hermes-home
     display: none !important;
 }
 
-body.hermes-home .hermes-home-content {
+body.hermes-home .hermes-home-content,
+body.hermes-home .hermes-home-cards-wrap {
+    box-sizing: border-box;
     width: 100%;
-    max-width: none;
-    margin: 0;
+    max-width: 1260px;
+    margin-right: auto;
+    margin-left: auto;
     padding: 0;
 }
 
@@ -114,8 +117,11 @@ body.hermes-home .hermes-welcome {
     display: flex;
     align-items: center;
     gap: clamp(32px, 4vw, 56px);
+    width: 100%;
+    max-width: 100%;
     min-height: 193px;
     box-sizing: border-box;
+    margin: 0;
     padding: 22px 30px;
     border: 1px solid #dce4f0;
     border-radius: 14px;
