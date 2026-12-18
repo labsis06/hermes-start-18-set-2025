@@ -284,8 +284,8 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                         <a class="hermes-home-button" href="<?php echo htmlspecialchars($eventsUrl, ENT_QUOTES, 'UTF-8'); ?>">Apri</a>
                     </article>
                     <article class="hermes-home-card">
-                        <h2><a class="hermes-home-card-title" href="<?php echo htmlspecialchars($toolsUrl, ENT_QUOTES, 'UTF-8'); ?>">Strumenti</a></h2>
-                        <p>Accedi alle funzioni dell’applicazione</p>
+                        <h2><a class="hermes-home-card-title" href="<?php echo htmlspecialchars($toolsUrl, ENT_QUOTES, 'UTF-8'); ?>">Utilità</a></h2>
+                        <p>Materiale utile (Manuali, Procedure, Pubblicazioni ed altro)</p>
                         <a class="hermes-home-button" href="<?php echo htmlspecialchars($toolsUrl, ENT_QUOTES, 'UTF-8'); ?>">Apri</a>
                     </article>
                 </section>
