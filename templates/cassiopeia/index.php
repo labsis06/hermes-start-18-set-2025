@@ -272,7 +272,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                     <img class="hermes-welcome-logo" src="<?php echo Uri::root(false); ?>media/templates/site/cassiopeia/images/hermes-logo.png" alt="Logo HERMES" width="320" height="128" fetchpriority="high">
                     <div class="hermes-welcome-copy">
                         <h1 id="hermes-welcome-title">Benvenuti in HERMES</h1>
-                        <p>Piattaforma per la gestione delle attività sismologiche</p>
+                        <p>Piattaforma per il supporto alle attività della sala di monitoraggio</p>
                     </div>
                 </section>
             </div>
