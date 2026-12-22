@@ -427,8 +427,13 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                                                             <a href="<?php echo Route::_('index.php?option=com_content&view=article&id=' . (int) $article->id); ?>">
                                                                 <?php echo htmlspecialchars($article->title, ENT_QUOTES, 'UTF-8'); ?>
                                                             </a>
-                                                            <?php if (trim(strip_tags((string) $article->introtext)) !== '') : ?>
-                                                                <p><?php echo htmlspecialchars(trim(strip_tags((string) $article->introtext)), ENT_QUOTES, 'UTF-8'); ?></p>
+                                                            <?php
+                                                            $articleIntro = trim((string) $article->introtext);
+                                                            ?>
+                                                            <?php if (trim(strip_tags($articleIntro)) !== '') : ?>
+                                                                <div class="hermes-utility-article-intro">
+                                                                    <?php echo HTMLHelper::_('content.prepare', $articleIntro); ?>
+                                                                </div>
                                                             <?php endif; ?>
                                                         </li>
                                                     <?php endforeach; ?>

@@ -385,12 +385,26 @@ a.hermes-utility-card:focus-visible {
     text-underline-offset: .18em;
 }
 
+.hermes-utility-article-intro {
+    margin-top: 5px;
+    color: var(--hermes-muted);
+    font-size: .95rem;
+    line-height: 1.45;
+}
+
+.hermes-utility-article-intro p,
 .hermes-utility-articles p,
 .hermes-utility-empty {
     margin: 5px 0 0 !important;
     color: var(--hermes-muted);
     font-size: .95rem;
     line-height: 1.45;
+}
+
+.hermes-utility-article-intro a {
+    color: var(--hermes-navy);
+    text-decoration: underline;
+    text-underline-offset: .14em;
 }
 
 .hermes-utility-note {
