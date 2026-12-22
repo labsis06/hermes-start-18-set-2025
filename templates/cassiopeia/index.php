@@ -424,9 +424,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                                                 <ul class="hermes-utility-articles">
                                                     <?php foreach ($hermesUtilityArticles[$category->id] as $article) : ?>
                                                         <li>
-                                                            <a href="<?php echo Route::_('index.php?option=com_content&view=article&id=' . (int) $article->id); ?>">
-                                                                <?php echo htmlspecialchars($article->title, ENT_QUOTES, 'UTF-8'); ?>
-                                                            </a>
+                                                            <span class="hermes-utility-article-title"><?php echo htmlspecialchars($article->title, ENT_QUOTES, 'UTF-8'); ?></span>
                                                             <?php
                                                             $articleIntro = trim((string) $article->introtext);
                                                             ?>

@@ -556,3 +556,9 @@ a.hermes-utility-card:focus-visible {
         padding: 22px;
     }
 }
+
+.hermes-utility-article-title {
+    display: block;
+    color: var(--hermes-navy);
+    font-weight: 700;
+}
